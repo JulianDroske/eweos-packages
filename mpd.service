@@ -1,0 +1,6 @@
+type = process
+command = /usr/bin/mpd --no-daemon
+run-as = mpd
+logfile = /var/log/mpd.log
+smooth-recovery = true
+after: network.target

@@ -1,0 +1,66 @@
+--- a/qt6/src/platformtheme/kdeplatformtheme.cpp
++++ b/qt6/src/platformtheme/kdeplatformtheme.cpp
+@@ -18,7 +18,9 @@
+ #include "khintssettings.h"
+ #include "kiodelegate.h"
+ #include "kwaylandintegration.h"
++#if WITH_X11
+ #include "x11integration.h"
++#endif
+ 
+ #include <QApplication>
+ #include <QDBusConnection>
+--- a/qt6/src/platformtheme/kdeplatformtheme.h
++++ b/qt6/src/platformtheme/kdeplatformtheme.h
+@@ -7,6 +7,8 @@
+ #ifndef KDEPLATFORMTHEME_H
+ #define KDEPLATFORMTHEME_H
+ 
++#include <config-platformtheme.h>
++
+ #include <QHash>
+ #include <QKeySequence>
+ 
+@@ -19,7 +21,9 @@
+ class KHintsSettings;
+ class KFontSettingsData;
+ class KWaylandIntegration;
++#if WITH_X11
+ class X11Integration;
++#endif
+ class QIconEngine;
+ class QWindow;
+ 
+@@ -63,7 +67,9 @@
+     KHintsSettings *m_hints = nullptr;
+     KFontSettingsData *m_fontsData = nullptr;
+     QScopedPointer<KWaylandIntegration> m_kwaylandIntegration;
++#if WITH_X11
+     QScopedPointer<X11Integration> m_x11Integration;
++#endif
+ };
+ 
+ #endif // KDEPLATFORMTHEME_H
+--- a/qt6/autotests/kdeplatformtheme_unittest.cpp
++++ b/qt6/autotests/kdeplatformtheme_unittest.cpp
+@@ -28,7 +28,9 @@
+ #include <QTimer>
+ 
+ #include <KIconTheme>
++#if WITH_X11
+ #include <KWindowInfo>
++#endif
+ #include <kiconloader.h>
+ 
+ static void prepareEnvironment()
+@@ -295,8 +297,10 @@
+                 return w->inherits("QShapedPixmapWindow");
+             });
+             if (it != windows.constEnd()) {
++#if WITH_X11
+                 KWindowInfo info((*it)->winId(), NET::WMWindowType);
+                 succeeded = info.windowType(NET::DNDIconMask) == NET::DNDIcon;
++#endif
+             }
+             QTest::keyClick(windows.first(), Qt::Key_Escape);
+         });

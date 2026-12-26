@@ -1,0 +1,26 @@
+--- a/lact-gui/src/app.rs
++++ b/lact-gui/src/app.rs
+@@ -666,7 +666,13 @@
+                 self.overdrive_dialog.emit(OverdriveDialogMsg::Show);
+             }
+             AppMsg::ShowServiceSetupDialog => {
+-                let (manager_proxy, unit_proxy) = systemd::connect_unit_proxy().await?;
++                let (manager_proxy, unit_proxy) = systemd::connect_unit_proxy()
++                    .await
++                    .map_err(|err| {
++                        err.context(
++                            "Service setup requires systemd; use `dinitctl restart lactd` to restart the service or `dinitctl enable lactd` to enable it",
++                        )
++                    })?;
+ 
+                 let params = ServiceSetupDialogParams {
+                     parent: root.clone().upcast(),
+@@ -1453,7 +1459,7 @@
+                         .expect("Could not get client")
+                 }
+                 Err(setup_err) => {
+-                    sender.input(AppMsg::Error(anyhow!("Could not connect to daemon: {err:#}\nPlease make sure the daemon is set up and running.\nGuided setup not available: {setup_err}").into()));
++                    sender.input(AppMsg::Error(anyhow!("Could not connect to daemon: {err:#}\nPlease make sure the daemon is set up and running.\nGuided setup not available: {setup_err}\nRun `dinitctl enable lactd` to enable the service.").into()));
+                     None
+                 }
+             };
